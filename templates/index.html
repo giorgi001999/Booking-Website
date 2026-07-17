@@ -62,7 +62,6 @@
                         type="text"
                         id="customer_name"
                         name="customer_name"
-                        value="{{ customer.name }}"
                         required
                     >
 
@@ -73,7 +72,7 @@
                         name="budget"
                         min="0"
                         step="0.01"
-                        value="{{ "%.2f"|format(customer.budget) }}"
+                        value="1000.00"
                         required
                     >
 
@@ -103,6 +102,14 @@
             <div class="form-panel" id="cancel">
                 <h2>Cancel Booking</h2>
                 <form action="{{ url_for('cancel') }}" method="post" class="booking-form">
+                    <label for="cancel_customer_name">Customer name</label>
+                    <input
+                        type="text"
+                        id="cancel_customer_name"
+                        name="cancel_customer_name"
+                        required
+                    >
+
                     <label for="cancel_room_number">Booked room number</label>
                     <input
                         type="number"
@@ -116,8 +123,14 @@
                 </form>
 
                 <div class="summary">
-                    <h2>Customer Summary</h2>
-                    <p>{{ customer.show_booking_summary() }}</p>
+                    <h2>Customer Summaries</h2>
+                    {% if customers %}
+                        {% for customer in customers %}
+                            <p>{{ customer.show_booking_summary() }}</p>
+                        {% endfor %}
+                    {% else %}
+                        <p>No customers have booked a room yet.</p>
+                    {% endif %}
                 </div>
             </div>
         </section>

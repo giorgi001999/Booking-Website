@@ -1,6 +1,27 @@
 """Tests for the Hotel Booking Agency project."""
 
+from app import app, customers, hotel
 from models import Customer, Room, create_sample_hotel
+
+
+def test_booking_different_names_creates_separate_customers() -> None:
+    customers.clear()
+    for room in hotel.rooms:
+        room.release_room()
+
+    client = app.test_client()
+    client.post(
+        "/book",
+        data={"customer_name": "User1", "budget": "1000", "room_number": "101", "nights": "1"},
+    )
+    client.post(
+        "/book",
+        data={"customer_name": "User2", "budget": "1000", "room_number": "102", "nights": "1"},
+    )
+
+    assert set(customers) == {"User1", "User2"}
+    assert [room.room_number for room in customers["User1"].booked_rooms] == [101]
+    assert [room.room_number for room in customers["User2"].booked_rooms] == [102]
 
 
 def test_customer_pay_for_booking_successful_payment() -> None:
