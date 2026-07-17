@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Booking Agency</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-content">
+            <div class="logo" id="logo">HBA</div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#rooms">Rooms</a></li>
+                    <li><a href="#booking">Book</a></li>
+                    <li><a href="#cancel">Cancel</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" id="home">
+            <p class="eyebrow">Current season: {{ current_season }}</p>
+            <h1>{{ hotel.name }}</h1>
+            <p>
+                Choose a comfortable room, enter your budget, and book your stay.
+                Prices are calculated automatically with seasonal pricing.
+            </p>
+        </section>
+
+        {% if message %}
+            <section class="status-message {{ status }}" id="booking-status">
+                <p>{{ message }}</p>
+            </section>
+        {% endif %}
+
+        <section class="rooms-section" id="rooms">
+            <h2>Room List</h2>
+            <div class="room-grid">
+                {% for room in rooms %}
+                    <article class="room-card {% if not room.is_available %}unavailable{% endif %}">
+                        <h2>Room {{ room.room_number }}</h2>
+                        <p class="room-type">{{ room.room_type }}</p>
+                        <ul>
+                            <li>Base price: {{ "%.2f"|format(room.price_per_night) }} GEL per night</li>
+                            <li>Guests: up to {{ room.max_guests }}</li>
+                            <li>Status: {{ "Available" if room.is_available else "Booked" }}</li>
+                        </ul>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="forms-section" id="booking">
+            <div class="form-panel">
+                <h2>Booking Form</h2>
+                <form action="{{ url_for('book') }}" method="post" class="booking-form">
+                    <label for="customer_name">Customer name</label>
+                    <input
+                        type="text"
+                        id="customer_name"
+                        name="customer_name"
+                        value="{{ customer.name }}"
+                        required
+                    >
+
+                    <label for="budget">Budget in GEL</label>
+                    <input
+                        type="number"
+                        id="budget"
+                        name="budget"
+                        min="0"
+                        step="0.01"
+                        value="{{ "%.2f"|format(customer.budget) }}"
+                        required
+                    >
+
+                    <label for="room_number">Room number</label>
+                    <input
+                        type="number"
+                        id="room_number"
+                        name="room_number"
+                        min="1"
+                        required
+                    >
+
+                    <label for="nights">Number of nights</label>
+                    <input
+                        type="number"
+                        id="nights"
+                        name="nights"
+                        min="1"
+                        value="1"
+                        required
+                    >
+
+                    <button type="submit">Book Room</button>
+                </form>
+            </div>
+
+            <div class="form-panel" id="cancel">
+                <h2>Cancel Booking</h2>
+                <form action="{{ url_for('cancel') }}" method="post" class="booking-form">
+                    <label for="cancel_room_number">Booked room number</label>
+                    <input
+                        type="number"
+                        id="cancel_room_number"
+                        name="cancel_room_number"
+                        min="1"
+                        required
+                    >
+
+                    <button type="submit" class="secondary-button">Cancel Booking</button>
+                </form>
+
+                <div class="summary">
+                    <h2>Customer Summary</h2>
+                    <p>{{ customer.show_booking_summary() }}</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Hotel Booking Agency. Python Flask course project.</p>
+    </footer>
+</body>
+</html>
